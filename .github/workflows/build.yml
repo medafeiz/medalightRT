@@ -17,8 +17,16 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
+      - name: Diagnose project files
+        run: |
+          pwd
+          ls -la
+          ls -la App
+          cat project.yml
+          xcodegen --version
+
       - name: Generate Xcode project
-        run: xcodegen generate
+        run: xcodegen generate --verbose
 
       - name: Build iOS Simulator app
         run: |

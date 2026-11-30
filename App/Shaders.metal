@@ -1,10 +1,15 @@
+
 #include <metal_stdlib>
 using namespace metal;
+
+// MARK: - Vertex Structure
 
 struct CubeVertex {
     float3 position;
     float3 normal;
 };
+
+// MARK: - Uniforms
 
 struct CubeUniforms {
     float4x4 mvp;
@@ -12,10 +17,14 @@ struct CubeUniforms {
     float3 lightDirection;
 };
 
+// MARK: - Vertex Output
+
 struct VertexOut {
     float4 position [[position]];
     float3 normal;
 };
+
+// MARK: - Vertex Shader
 
 vertex VertexOut cubeVertex(
     uint vertexID [[vertex_id]],
@@ -24,16 +33,19 @@ vertex VertexOut cubeVertex(
 ) {
     VertexOut out;
 
-    CubeVertex vertex = vertices[vertexID];
+    // Renamed 'vertex' to 'vtx' to avoid Metal keyword conflict
+    CubeVertex vtx = vertices[vertexID];
 
-    out.position = uniforms.mvp * float4(vertex.position, 1.0);
+    out.position = uniforms.mvp * float4(vtx.position, 1.0);
 
     out.normal = normalize(
-        (uniforms.model * float4(vertex.normal, 0.0)).xyz
+        (uniforms.model * float4(vtx.normal, 0.0)).xyz
     );
 
     return out;
 }
+
+// MARK: - Fragment Shader
 
 fragment float4 cubeFragment(
     VertexOut in [[stage_in]],

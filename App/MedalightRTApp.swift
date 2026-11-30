@@ -12,19 +12,19 @@ struct MedalightRTApp: App {
 struct ContentView: View {
     var body: some View {
         ZStack {
-            Color.black
+            MetalView()
                 .ignoresSafeArea()
 
-            VStack(spacing: 12) {
+            VStack(spacing: 8) {
                 Text("MedalightRT")
-                    .font(.system(size: 36, weight: .bold))
+                    .font(.system(size: 32, weight: .bold))
                     .foregroundStyle(.white)
 
-                Text("Rendering Sandbox")
+                Text("Metal GPU Renderer")
                     .font(.system(size: 16))
-                    .foregroundStyle(.gray)
+                    .foregroundStyle(.white.opacity(0.8))
 
-                Text("Build Pipeline Test v1")
+                Text("Render Test v2")
                     .font(.system(size: 12))
                     .foregroundStyle(.green)
             }

@@ -1,4 +1,4 @@
-name: MedalightRT Device Build
+name: MedalightRT IPA Build
 
 on:
   workflow_dispatch:
@@ -33,14 +33,25 @@ jobs:
             CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Verify device app
+      - name: Package unsigned IPA
         run: |
           APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/MedalightRT.app"
-          ls -la build/DerivedData/Build/Products/Debug-iphoneos/
+
           test -d "$APP_PATH"
 
-      - name: Upload device app
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+
+          ditto -c -k --sequesterRsrc --keepParent Payload MedalightRT.zip
+          mv MedalightRT.zip MedalightRT.ipa
+
+      - name: Verify IPA
+        run: |
+          test -f MedalightRT.ipa
+          unzip -l MedalightRT.ipa
+
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: MedalightRT-iOS-Device
-          path: build/DerivedData/Build/Products/Debug-iphoneos/MedalightRT.app
+          name: MedalightRT-IPA
+          path: MedalightRT.ipa

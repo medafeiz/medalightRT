@@ -17,14 +17,6 @@ jobs:
       - name: Install XcodeGen
         run: brew install xcodegen
 
-      - name: Diagnose project files
-        run: |
-          pwd
-          ls -la
-          ls -la App
-          cat project.yml
-          xcodegen --version
-
       - name: Generate Xcode project
         run: xcodegen generate
 
@@ -35,5 +27,17 @@ jobs:
             -scheme MedalightRT \
             -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Verify app output
+        run: |
+          ls -la build/DerivedData/Build/Products/Debug-iphonesimulator/
+          test -d build/DerivedData/Build/Products/Debug-iphonesimulator/MedalightRT.app
+
+      - name: Upload app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MedalightRT-Simulator
+          path: build/DerivedData/Build/Products/Debug-iphonesimulator/MedalightRT.app

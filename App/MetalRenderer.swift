@@ -1,6 +1,7 @@
 import SwiftUI
 import MetalKit
 import simd
+import QuartzCore
 
 struct MetalView: UIViewRepresentable {
     func makeCoordinator() -> Renderer {
@@ -170,7 +171,11 @@ final class Renderer: NSObject, MTKViewDelegate {
             length: MemoryLayout<CubeUniforms>.stride,
             index: 1
         )
-
+            encoder.setFragmentBytes(
+            &uniforms,
+            length: MemoryLayout<CubeUniforms>.stride,
+            index: 1
+        )
         encoder.drawPrimitives(
             type: .triangle,
             vertexStart: 0,

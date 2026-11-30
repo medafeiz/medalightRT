@@ -1,4 +1,4 @@
-name: MedalightRT Build Test
+name: MedalightRT Device Build
 
 on:
   workflow_dispatch:
@@ -20,24 +20,27 @@ jobs:
       - name: Generate Xcode project
         run: xcodegen generate
 
-      - name: Build iOS Simulator app
+      - name: Build for iOS Device
         run: |
           xcodebuild \
             -project MedalightRT.xcodeproj \
             -scheme MedalightRT \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
             build
 
-      - name: Verify app output
+      - name: Verify device app
         run: |
-          ls -la build/DerivedData/Build/Products/Debug-iphonesimulator/
-          test -d build/DerivedData/Build/Products/Debug-iphonesimulator/MedalightRT.app
+          APP_PATH="build/DerivedData/Build/Products/Debug-iphoneos/MedalightRT.app"
+          ls -la build/DerivedData/Build/Products/Debug-iphoneos/
+          test -d "$APP_PATH"
 
-      - name: Upload app artifact
+      - name: Upload device app
         uses: actions/upload-artifact@v4
         with:
-          name: MedalightRT-Simulator
-          path: build/DerivedData/Build/Products/Debug-iphonesimulator/MedalightRT.app
+          name: MedalightRT-iOS-Device
+          path: build/DerivedData/Build/Products/Debug-iphoneos/MedalightRT.app

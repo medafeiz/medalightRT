@@ -2,63 +2,50 @@
 #include <metal_stdlib>
 using namespace metal;
 
-// MARK: - Vertex Structure
-
-struct CubeVertex {
+struct VoxelVertex {
     float3 position;
     float3 normal;
+    float3 color;
 };
 
-// MARK: - Uniforms
-
-struct CubeUniforms {
+struct VoxelUniforms {
     float4x4 mvp;
-    float4x4 model;
-    float3 lightDirection;
+    float4 lightDirection;
 };
-
-// MARK: - Vertex Output
 
 struct VertexOut {
     float4 position [[position]];
     float3 normal;
+    float3 color;
 };
 
-// MARK: - Vertex Shader
-
-vertex VertexOut cubeVertex(
+vertex VertexOut voxelVertex(
     uint vertexID [[vertex_id]],
-    constant CubeVertex* vertices [[buffer(0)]],
-    constant CubeUniforms& uniforms [[buffer(1)]]
+    constant VoxelVertex* vertices [[buffer(0)]],
+    constant VoxelUniforms& uniforms [[buffer(1)]]
 ) {
     VertexOut out;
 
-    // Renamed 'vertex' to 'vtx' to avoid Metal keyword conflict
-    CubeVertex vtx = vertices[vertexID];
+    VoxelVertex vertex = vertices[vertexID];
 
-    out.position = uniforms.mvp * float4(vtx.position, 1.0);
-
-    out.normal = normalize(
-        (uniforms.model * float4(vtx.normal, 0.0)).xyz
-    );
+    out.position = uniforms.mvp * float4(vertex.position, 1.0);
+    out.normal = vertex.normal;
+    out.color = vertex.color;
 
     return out;
 }
 
-// MARK: - Fragment Shader
-
-fragment float4 cubeFragment(
+fragment float4 voxelFragment(
     VertexOut in [[stage_in]],
-    constant CubeUniforms& uniforms [[buffer(1)]]
+    constant VoxelUniforms& uniforms [[buffer(1)]]
 ) {
     float3 normal = normalize(in.normal);
-    float3 light = normalize(uniforms.lightDirection);
+    float3 light = normalize(uniforms.lightDirection.xyz);
 
     float diffuse = max(dot(normal, light), 0.0);
+    float brightness = 0.35 + diffuse * 0.65;
 
-    float brightness = 0.25 + diffuse * 0.75;
+    float3 finalColor = in.color * brightness;
 
-    float3 baseColor = float3(0.2, 0.8, 0.35);
-
-    return float4(baseColor * brightness, 1.0);
+    return float4(finalColor, 1.0);
 }

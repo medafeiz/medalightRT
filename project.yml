@@ -10,7 +10,7 @@ targets:
     platform: iOS
 
     sources:
-      - App
+      - path: App
 
     settings:
       base:

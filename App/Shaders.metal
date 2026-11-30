@@ -1,22 +1,52 @@
 #include <metal_stdlib>
 using namespace metal;
 
-struct VertexOut {
-    float4 position [[position]];
+struct CubeVertex {
+    float3 position;
+    float3 normal;
 };
 
-vertex VertexOut triangleVertex(uint vertexID [[vertex_id]]) {
-    float2 positions[3] = {
-        float2( 0.0,  0.6),
-        float2(-0.6, -0.6),
-        float2( 0.6, -0.6)
-    };
+struct CubeUniforms {
+    float4x4 mvp;
+    float4x4 model;
+    float3 lightDirection;
+};
 
+struct VertexOut {
+    float4 position [[position]];
+    float3 normal;
+};
+
+vertex VertexOut cubeVertex(
+    uint vertexID [[vertex_id]],
+    constant CubeVertex* vertices [[buffer(0)]],
+    constant CubeUniforms& uniforms [[buffer(1)]]
+) {
     VertexOut out;
-    out.position = float4(positions[vertexID], 0.0, 1.0);
+
+    CubeVertex vertex = vertices[vertexID];
+
+    out.position = uniforms.mvp * float4(vertex.position, 1.0);
+
+    out.normal = normalize(
+        (uniforms.model * float4(vertex.normal, 0.0)).xyz
+    );
+
     return out;
 }
 
-fragment float4 triangleFragment() {
-    return float4(0.2, 0.8, 0.3, 1.0);
+fragment float4 cubeFragment(
+    VertexOut in [[stage_in]],
+    constant CubeUniforms& uniforms [[buffer(1)]]
+) {
+    float3 normal = normalize(in.normal);
+    float3 light = normalize(uniforms.lightDirection);
+
+    float diffuse = max(dot(normal, light), 0.0);
+
+    float brightness = 0.25 + diffuse * 0.75;
+
+    float3 baseColor = float3(0.2, 0.8, 0.35);
+
+    return float4(baseColor * brightness, 1.0);
 }

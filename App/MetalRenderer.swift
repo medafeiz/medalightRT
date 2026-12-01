@@ -114,89 +114,84 @@ final class Renderer: NSObject, MTKViewDelegate {
         )
     }
 
-    private func addBlock(
-        x: Float,
-        y: Float,
-        z: Float,
-        vertices: inout [VoxelVertex]
-    ) {
-        let green = SIMD3<Float>(0.30, 0.68, 0.22)
-        let dirt = SIMD3<Float>(0.43, 0.29, 0.16)
-        let sideGreen = SIMD3<Float>(0.34, 0.53, 0.20)
+    
+private func addBlock(
+    x: Float,
+    y: Float,
+    z: Float,
+    vertices: inout [VoxelVertex]
+) {
+    let green = SIMD3<Float>(0.30, 0.68, 0.22)
+    let dirt = SIMD3<Float>(0.43, 0.29, 0.16)
+    let sideGreen = SIMD3<Float>(0.34, 0.53, 0.20)
 
-        let x0 = x
-        let x1 = x + 1
-        let y0 = y
-        let y1 = y + 1
-        let z0 = z
-        let z1 = z + 1
+    let x0 = x
+    let x1 = x + 1
+    let y1 = y + 1
+    let z0 = z
+    let z1 = z + 1
 
-        // Top face
+    // Top face: visible for every grass block.
+    addFace(
+        [
+            SIMD3<Float>(x0,y1,z0), SIMD3<Float>(x1,y1,z0),
+            SIMD3<Float>(x1,y1,z1), SIMD3<Float>(x0,y1,z1)
+        ],
+        normal: SIMD3<Float>(0,1,0),
+        color: green,
+        to: &vertices
+    )
+
+    // Only expose side faces around the outer perimeter.
+    if z == Float(worldSize - 1) {
         addFace(
             [
-                SIMD3(x0,y1,z0), SIMD3(x1,y1,z0),
-                SIMD3(x1,y1,z1), SIMD3(x0,y1,z1)
+                SIMD3<Float>(x0,y,z1), SIMD3<Float>(x1,y,z1),
+                SIMD3<Float>(x1,y1,z1), SIMD3<Float>(x0,y1,z1)
             ],
-            normal: SIMD3(0,1,0),
-            color: green,
-            to: &vertices
-        )
-
-        // Bottom face
-        addFace(
-            [
-                SIMD3(x0,y0,z1), SIMD3(x1,y0,z1),
-                SIMD3(x1,y0,z0), SIMD3(x0,y0,z0)
-            ],
-            normal: SIMD3(0,-1,0),
-            color: dirt,
-            to: &vertices
-        )
-
-        // Front face (+Z)
-        addFace(
-            [
-                SIMD3(x0,y0,z1), SIMD3(x1,y0,z1),
-                SIMD3(x1,y1,z1), SIMD3(x0,y1,z1)
-            ],
-            normal: SIMD3(0,0,1),
+            normal: SIMD3<Float>(0,0,1),
             color: sideGreen,
             to: &vertices
         )
+    }
 
-        // Back face (-Z)
+    if z == 0 {
         addFace(
             [
-                SIMD3(x1,y0,z0), SIMD3(x0,y0,z0),
-                SIMD3(x0,y1,z0), SIMD3(x1,y1,z0)
+                SIMD3<Float>(x1,y,z0), SIMD3<Float>(x0,y,z0),
+                SIMD3<Float>(x0,y1,z0), SIMD3<Float>(x1,y1,z0)
             ],
-            normal: SIMD3(0,0,-1),
+            normal: SIMD3<Float>(0,0,-1),
             color: sideGreen,
             to: &vertices
         )
+    }
 
-        // Right face (+X)
+    if x == Float(worldSize - 1) {
         addFace(
             [
-                SIMD3(x1,y0,z1), SIMD3(x1,y0,z0),
-                SIMD3(x1,y1,z0), SIMD3(x1,y1,z1)
+                SIMD3<Float>(x1,y,z1), SIMD3<Float>(x1,y,z0),
+                SIMD3<Float>(x1,y1,z0), SIMD3<Float>(x1,y1,z1)
             ],
-            normal: SIMD3(1,0,0),
-            color: dirt,
-            to: &vertices
-        )
-
-        // Left face (-X)
-        addFace(
-            [
-                SIMD3(x0,y0,z0), SIMD3(x0,y0,z1),
-                SIMD3(x0,y1,z1), SIMD3(x0,y1,z0)
-            ],
-            normal: SIMD3(-1,0,0),
+            normal: SIMD3<Float>(1,0,0),
             color: dirt,
             to: &vertices
         )
     }
+
+    if x == 0 {
+        addFace(
+            [
+                SIMD3<Float>(x0,y,z0), SIMD3<Float>(x0,y,z1),
+                SIMD3<Float>(x0,y1,z1), SIMD3<Float>(x0,y1,z0)
+            ],
+            normal: SIMD3<Float>(-1,0,0),
+            color: dirt,
+            to: &vertices
+        )
+    }
+}
+
 
     private func addFace(
         _ corners: [SIMD3<Float>],

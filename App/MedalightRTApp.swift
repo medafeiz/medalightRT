@@ -72,7 +72,7 @@ struct ContentView: View {
 
                                 input.rotate(
                                     dx: Float(dx * 0.004),
-                                    dy: Float(dy * 0.004)
+                                    dy: Float(-dy * 0.004)
                                 )
 
                                 lastLookTranslation = value.translation

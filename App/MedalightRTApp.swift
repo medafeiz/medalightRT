@@ -2,11 +2,12 @@
 import SwiftUI
 import UIKit
 
-@UIApplicationDelegateAdaptor(AppDelegate.self)
-var appDelegate
-
 @main
 struct MedalightRTApp: App {
+
+    @UIApplicationDelegateAdaptor(AppDelegate.self)
+    var appDelegate
+
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -15,11 +16,12 @@ struct MedalightRTApp: App {
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate {
+
     func application(
         _ application: UIApplication,
         supportedInterfaceOrientationsFor window: UIWindow?
     ) -> UIInterfaceOrientationMask {
-        return .landscape
+        .landscape
     }
 }
 
@@ -113,9 +115,19 @@ struct ContentView: View {
                 .gesture(
                     DragGesture(minimumDistance: 0)
                         .onChanged { value in
-                            let x = max(-1, min(1, value.translation.width / 42))
-                            let y = max(-1, min(1, -value.translation.height / 42))
-                            input.setMovement(x: Float(x), y: Float(y))
+                            let x = max(
+                                -1,
+                                min(1, value.translation.width / 42)
+                            )
+                            let y = max(
+                                -1,
+                                min(1, -value.translation.height / 42)
+                            )
+
+                            input.setMovement(
+                                x: Float(x),
+                                y: Float(y)
+                            )
                         }
                         .onEnded { _ in
                             input.setMovement(x: 0, y: 0)

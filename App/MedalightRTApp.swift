@@ -2,12 +2,24 @@
 import SwiftUI
 import UIKit
 
+@UIApplicationDelegateAdaptor(AppDelegate.self)
+var appDelegate
+
 @main
 struct MedalightRTApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
         }
+    }
+}
+
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(
+        _ application: UIApplication,
+        supportedInterfaceOrientationsFor window: UIWindow?
+    ) -> UIInterfaceOrientationMask {
+        return .landscape
     }
 }
 
@@ -38,7 +50,6 @@ struct ContentView: View {
                 MetalView(input: input)
                     .ignoresSafeArea()
 
-                // Right side: camera look control
                 Color.clear
                     .contentShape(Rectangle())
                     .frame(
@@ -58,8 +69,8 @@ struct ContentView: View {
                                     - lastLookTranslation.height
 
                                 input.rotate(
-                                    dx: Float(-dx * 0.004),
-                                    dy: Float(-dy * 0.004)
+                                    dx: Float(dx * 0.004),
+                                    dy: Float(dy * 0.004)
                                 )
 
                                 lastLookTranslation = value.translation
@@ -69,13 +80,11 @@ struct ContentView: View {
                             }
                     )
 
-                // Crosshair
                 Image(systemName: "plus")
                     .font(.system(size: 20, weight: .light))
                     .foregroundStyle(.white.opacity(0.9))
                     .shadow(color: .black.opacity(0.8), radius: 2)
 
-                // Movement joystick
                 ZStack {
                     Circle()
                         .fill(.black.opacity(0.25))

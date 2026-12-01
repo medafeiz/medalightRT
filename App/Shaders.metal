@@ -26,11 +26,11 @@ vertex VertexOut voxelVertex(
 ) {
     VertexOut out;
 
-    VoxelVertex vertex = vertices[vertexID];
+    VoxelVertex vtx = vertices[vertexID];
 
-    out.position = uniforms.mvp * float4(vertex.position, 1.0);
-    out.normal = vertex.normal;
-    out.color = vertex.color;
+    out.position = uniforms.mvp * float4(vtx.position, 1.0);
+    out.normal = vtx.normal;
+    out.color = vtx.color;
 
     return out;
 }
@@ -45,7 +45,5 @@ fragment float4 voxelFragment(
     float diffuse = max(dot(normal, light), 0.0);
     float brightness = 0.35 + diffuse * 0.65;
 
-    float3 finalColor = in.color * brightness;
-
-    return float4(finalColor, 1.0);
+    return float4(in.color * brightness, 1.0);
 }
